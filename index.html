@@ -1,1 +1,330 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VentureLens | Startup Idea Evaluator</title>
+<style>
+:root {
+  --bg:#0b1020;--panel:#141c30;--panel2:#1b2740;
+  --text:#edf2ff;--muted:#9baac4;--accent:#8b7cff;
+  --cyan:#55d6d0;--line:#293650;--green:#65d6a0;
+  --red:#ff8585;--yellow:#f6c86a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,system-ui,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+header{padding:22px 5%;display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid var(--line);gap:15px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--accent)}
+header small{color:var(--muted)}
+.container{max-width:1180px;margin:auto;padding:30px 5%}
+.hero{margin-bottom:28px}
+.hero h1{font-size:clamp(27px,5vw,42px);margin:0 0 10px}
+.hero p,.muted{color:var(--muted);line-height:1.6}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);
+border-radius:16px;padding:22px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 18px}
+h3{font-size:15px;margin:0 0 9px}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 7px}
+input,select,textarea{width:100%;padding:12px;background:#0d1527;
+color:var(--text);border:1px solid var(--line);border-radius:9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:9px;padding:12px 17px;
+background:var(--accent);color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button.secondary{background:var(--panel2);border:1px solid var(--line)}
+button.danger{background:#632e3b}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.metric{background:var(--panel2);padding:16px;border-radius:12px}
+.metric small{color:var(--muted)}
+.metric strong{display:block;font-size:24px;margin-top:8px}
+.score{font-size:55px;font-weight:800;color:var(--cyan)}
+.bar{height:9px;background:#293650;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--cyan))}
+.result{padding:15px;border-radius:10px;background:var(--panel2);margin:10px 0}
+.result p{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:0}
+.tag{display:inline-block;padding:5px 9px;border-radius:20px;
+background:#27334c;color:var(--cyan);font-size:11px}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swot .result{margin:0}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+.hidden{display:none}
+#savedList button{margin:5px 5px 5px 0}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.container{padding:22px 4%}.panel{padding:16px}}
+@media print{
+body{background:white;color:#111}
+header,footer,.actions,.no-print{display:none!important}
+.panel{background:white;color:#111;border:1px solid #ccc;break-inside:avoid}
+.metric,.result{background:#f3f3f3;color:#111}
+.muted,.result p,label{color:#444}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">Venture<span>Lens</span></div>
+ <small>STARTUP INTELLIGENCE PLATFORM · V1.0</small>
+</header>
+
+<main class="container">
+ <section class="hero">
+  <span class="tag">ENTREPRENEURSHIP TOOLKIT</span>
+  <h1>Evaluate your next big idea.</h1>
+  <p>Explore business viability, estimate financial feasibility and turn your idea into an actionable startup roadmap.</p>
+ </section>
+
+ <div class="layout">
+  <section>
+   <div class="panel">
+    <h2>01 / Business concept</h2>
+    <label>Startup or project name</label>
+    <input id="name" placeholder="e.g. EcoCart">
+
+    <label>Industry</label>
+    <select id="industry">
+     <option value="">Select industry</option>
+     <option>Technology</option><option>Education</option>
+     <option>Finance</option><option>Healthcare</option>
+     <option>Retail & E-commerce</option><option>Food & Beverage</option>
+     <option>Sustainability</option><option>Other</option>
+    </select>
+
+    <label>Describe your business idea</label>
+    <textarea id="idea" placeholder="What product or service will you offer?"></textarea>
+
+    <label>What problem are you solving?</label>
+    <textarea id="problem" placeholder="Describe the customer problem..."></textarea>
+
+    <label>Who are your target customers?</label>
+    <textarea id="customers" placeholder="Describe your ideal customers..."></textarea>
+
+    <label>What makes your solution different?</label>
+    <textarea id="difference" placeholder="Your unique value proposition..."></textarea>
+   </div>
+
+   <div class="panel">
+    <h2>02 / Viability assessment</h2>
+    <p class="muted">Rate each factor from 1 (very weak) to 10 (very strong). Use evidence where possible.</p>
+    <div id="ratings"></div>
+    <label>Estimated startup budget</label>
+    <input id="budget" type="number" min="0" placeholder="e.g. 5000">
+    <label>Currency</label>
+    <select id="currency">
+     <option value="USD">USD ($)</option><option value="EUR">EUR (€)</option>
+     <option value="GBP">GBP (£)</option><option value="INR">INR (₹)</option>
+     <option value="CAD">CAD ($)</option><option value="AUD">AUD ($)</option>
+     <option value="SGD">SGD ($)</option>
+    </select>
+   </div>
+
+   <div class="panel">
+    <h2>03 / Financial feasibility</h2>
+    <label>Expected monthly sales (units)</label>
+    <input id="units" type="number" min="0" value="100">
+    <label>Selling price per unit</label>
+    <input id="price" type="number" min="0" value="30">
+    <label>Variable cost per unit</label>
+    <input id="variable" type="number" min="0" value="12">
+    <label>Monthly fixed costs</label>
+    <input id="fixed" type="number" min="0" value="800">
+    <p class="muted">These are hypothetical estimates. Replace them with researched figures.</p>
+   </div>
+
+   <div class="panel">
+    <h2>04 / SWOT analysis</h2>
+    <label>Strengths</label><textarea id="strengths" placeholder="What advantages do you have?"></textarea>
+    <label>Weaknesses</label><textarea id="weaknesses" placeholder="What limitations exist?"></textarea>
+    <label>Opportunities</label><textarea id="opportunities" placeholder="What market opportunities exist?"></textarea>
+    <label>Threats</label><textarea id="threats" placeholder="What could challenge the business?"></textarea>
+   </div>
+
+   <div class="actions no-print">
+    <button onclick="evaluate()">Evaluate startup</button>
+    <button class="secondary" onclick="saveProject()">Save project</button>
+    <button class="secondary" onclick="resetForm()">Reset</button>
+   </div>
+  </section>
+
+  <aside>
+   <div class="panel" id="report">
+    <h2>Evaluation dashboard</h2>
+    <p class="muted" id="status">Complete the assessment and select Evaluate startup.</p>
+    <div class="score" id="score">--<small style="font-size:17px"> /100</small></div>
+    <div class="bar"><div id="scoreBar"></div></div>
+    <p id="scoreLabel" class="muted">Your estimated viability score will appear here.</p>
+
+    <div class="metrics">
+     <div class="metric"><small>Monthly revenue</small><strong id="revenue">--</strong></div>
+     <div class="metric"><small>Monthly profit</small><strong id="profit">--</strong></div>
+     <div class="metric"><small>Break-even units</small><strong id="breakEven">--</strong></div>
+     <div class="metric"><small>Profit margin</small><strong id="margin">--</strong></div>
+    </div>
+    <div class="result">
+     <h3>Financial interpretation</h3>
+     <p id="financialText">Financial insights will appear after evaluation.</p>
+    </div>
+    <h3 style="margin-top:20px">SWOT overview</h3>
+    <div class="swot">
+     <div class="result"><h3>Strengths</h3><p id="outStrengths">Not entered</p></div>
+     <div class="result"><h3>Weaknesses</h3><p id="outWeaknesses">Not entered</p></div>
+     <div class="result"><h3>Opportunities</h3><p id="outOpportunities">Not entered</p></div>
+     <div class="result"><h3>Threats</h3><p id="outThreats">Not entered</p></div>
+    </div>
+    <h3 style="margin-top:20px">Your 30-day action plan</h3>
+    <div id="plan" class="result"><p>Evaluate your idea to generate an action plan.</p></div>
+    <p class="muted" style="font-size:11px">This is an indicative planning tool, not investment, accounting or legal advice. Scores depend on your self-reported ratings and do not verify market demand.</p>
+   </div>
+
+   <div class="panel no-print">
+    <h2>Saved projects</h2>
+    <p class="muted">Projects are stored in this browser on this device.</p>
+    <div id="savedList">No saved projects yet.</div>
+   </div>
+   <div class="actions no-print">
+    <button class="secondary" onclick="window.print()">Print / Save PDF</button>
+   </div>
+  </aside>
+ </div>
+</main>
+<footer>VentureLens · An independent learning project · Built for better business decisions</footer>
+
+<script>
+const factors=[
+ ["Market demand","Is there evidence that customers need this solution?"],
+ ["Problem severity","How important is the problem to customers?"],
+ ["Competitive advantage","How clearly does your idea stand apart?"],
+ ["Revenue potential","Is there a realistic way to generate revenue?"],
+ ["Execution readiness","Can you realistically build and deliver it?"]
+];
+const ratings=document.getElementById("ratings");
+factors.forEach((f,i)=>{
+ const wrap=document.createElement("div");
+ const label=document.createElement("label");
+ label.textContent=f[0]+" — "+f[1];
+ const select=document.createElement("select");
+ select.id="rating"+i;
+ for(let n=1;n<=10;n++){
+  const option=document.createElement("option");
+  option.value=n;option.textContent=n+" / 10";
+  if(n===5)option.selected=true;
+  select.appendChild(option);
+ }
+ wrap.append(label,select);ratings.appendChild(wrap);
+});
+const $=id=>document.getElementById(id);
+const val=id=>$(id).value.trim();
+const num=id=>Math.max(0,Number($(id).value)||0);
+const currency=()=>new Intl.NumberFormat(undefined,{
+ style:"currency",currency:val("currency")||"USD",maximumFractionDigits:2
+});
+const money=n=>currency().format(n);
+let latest=null;
+
+function evaluate(){
+ const required=["name","industry","idea","problem","customers","difference"];
+ const missing=required.filter(id=>!val(id));
+ if(missing.length){alert("Please complete these fields: "+missing.join(", "));$(missing[0]).focus();return;}
+ const ratingsValues=factors.map((_,i)=>Number($("rating"+i).value));
+ const score=Math.round(ratingsValues.reduce((a,b)=>a+b,0)/50*100);
+ const units=num("units"),price=num("price"),variable=num("variable"),fixed=num("fixed");
+ const revenue=units*price;
+ const totalCost=units*variable+fixed;
+ const profit=revenue-totalCost;
+ const contribution=price-variable;
+ const breakEven=contribution>0?Math.ceil(fixed/contribution):null;
+ const margin=revenue>0?profit/revenue*100:null;
+ $("score").innerHTML=score+'<small style="font-size:17px"> /100</small>';
+ $("scoreBar").style.width=score+"%";
+ $("scoreLabel").textContent=score>=80?"Strong initial indicators — validate them with real customers.":score>=60?"Promising, but some areas need further validation.":score>=40?"Several assumptions need improvement and testing.":"Significant challenges need attention before proceeding.";
+ $("status").textContent="Evaluation generated for "+val("name");
+ $("revenue").textContent=money(revenue);
+ $("profit").textContent=money(profit);
+ $("breakEven").textContent=breakEven===null?"N/A":breakEven.toLocaleString();
+ $("margin").textContent=margin===null?"N/A":margin.toFixed(1)+"%";
+ $("financialText").textContent=
+ (contribution<=0?"Your selling price does not exceed variable cost, so each additional sale cannot contribute toward fixed costs. ":
+ "Each unit contributes "+money(contribution)+" toward fixed costs and profit. ")+
+ (profit>=0?"Your projected monthly result is positive.":"Your projected monthly result is negative.")+
+ (breakEven===null?" A conventional break-even volume cannot be calculated.":" Estimated break-even volume: "+breakEven+" units.");
+ ["strengths","weaknesses","opportunities","threats"].forEach(id=>{
+  $("out"+id[0].toUpperCase()+id.slice(1)).textContent=val(id)||"Not entered";
+ });
+ const plan=[
+  ["Days 1–7: Validate the problem","Interview at least 10 potential customers. Ask about their current alternatives and willingness to pay."],
+  ["Days 8–14: Study the market","Identify 5 competitors. Compare pricing, customer reviews, positioning and gaps."],
+  ["Days 15–21: Test a prototype","Create a simple landing page, demo or sample. Collect feedback from potential users."],
+  ["Days 22–30: Review the evidence","Update costs, pricing and assumptions. Decide whether to proceed, improve or pause."]
+ ];
+ $("plan").innerHTML=plan.map(p=>"<h3>"+p[0]+"</h3><p>"+p[1]+"</p>").join("");
+ latest={score,revenue,totalCost,profit,breakEven,margin};
+}
+function snapshot(){
+ const ids=["name","industry","idea","problem","customers","difference",
+ "budget","currency","units","price","variable","fixed",
+ "strengths","weaknesses","opportunities","threats"];
+ const data={};
+ ids.forEach(id=>data[id]=val(id));
+ factors.forEach((_,i)=>data["rating"+i]=$("rating"+i).value);
+ return data;
+}
+function loadData(data){
+ Object.keys(data).forEach(id=>{if($(id))$(id).value=data[id];});
+ evaluate();
+}
+function saveProject(){
+ if(!val("name")){alert("Enter a project name first.");return;}
+ const projects=JSON.parse(localStorage.getItem("venturelensProjects")||"[]");
+ const data=snapshot();
+ const index=projects.findIndex(p=>p.name===data.name);
+ if(index>=0)projects[index]=data;else projects.push(data);
+ localStorage.setItem("venturelensProjects",JSON.stringify(projects));
+ showSaved();alert("Project saved on this device.");
+}
+function showSaved(){
+ const projects=JSON.parse(localStorage.getItem("venturelensProjects")||"[]");
+ const list=$("savedList");list.innerHTML="";
+ if(!projects.length){list.textContent="No saved projects yet.";return;}
+ projects.forEach((p,i)=>{
+  const btn=document.createElement("button");
+  btn.className="secondary";btn.textContent="Load: "+p.name;
+  btn.onclick=()=>loadData(p);list.appendChild(btn);
+  const del=document.createElement("button");
+  del.className="danger";del.textContent="Delete";
+  del.onclick=()=>{
+   if(confirm("Delete "+p.name+"?")){
+    projects.splice(i,1);
+    localStorage.setItem("venturelensProjects",JSON.stringify(projects));
+    showSaved();
+   }
+  };
+  list.appendChild(del);
+ });
+}
+function resetForm(){
+ if(!confirm("Clear the current form?"))return;
+ document.querySelectorAll("input,textarea").forEach(el=>el.value="");
+ $("industry").value="";
+ factors.forEach((_,i)=>$("rating"+i).value=5);
+ $("units").value=100;$("price").value=30;$("variable").value=12;
+ $("fixed").value=800;$("currency").value="USD";
+ $("score").innerHTML='--<small style="font-size:17px"> /100</small>';
+ $("scoreBar").style.width="0";$("status").textContent="Complete the assessment and select Evaluate startup.";
+ $("scoreLabel").textContent="Your estimated viability score will appear here.";
+ ["revenue","profit","breakEven","margin"].forEach(id=>$(id).textContent="--");
+ $("financialText").textContent="Financial insights will appear after evaluation.";
+ ["outStrengths","outWeaknesses","outOpportunities","outThreats"].forEach(id=>$(id).textContent="Not entered");
+ $("plan").innerHTML="<p>Evaluate your idea to generate an action plan.</p>";
+}
+showSaved();
+</script>
+</body>
+  </html>
+     
